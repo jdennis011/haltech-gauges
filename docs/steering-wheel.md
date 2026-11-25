@@ -147,6 +147,36 @@ curl -X PUT -H "Content-Type: application/octet-stream" --data-binary @.pio/buil
 Back to the normal build the same way with `.pio/build/hub_p4/firmware.bin`, or from the
 site once a newer release exists.
 
+### Bench rig: ESP32-C3 and an SN65HVD230
+
+`pio run -e fgtest` builds a bus monitor for a bare ESP32-C3 (Lolin C3 Mini or a C3
+SuperMini; its one TWAI controller is all the rig needs) with an SN65HVD230 breakout
+on the hub's vehicle CAN port, standing in for the Rebel's CAN 2 so the FG frames can be
+seen without the car. Wiring: 3V3 and GND to the breakout, GPIO 4 to CTX, GPIO 5 to CRX,
+CANH and CANL to the hub's port; two nodes, so 120 R at each end (the breakout carries
+one; check its RS pin is tied low, which is high-speed mode). The rig is also a Wi-Fi
+access point, `fgtest` with password `fgtestcan`: http://192.168.4.1 has the PCM's cruise
+signals as controls (Cruise_Status, Cruise_Enable, Cruise_Set, Cruise_Set_Speed,
+Cruise_Set_Ind, with the bytes they make and a play/send-once button), the console below
+them with its output, and the table of ids heard refreshing by itself. The same commands
+over the serial console at 115200 on the C3's native USB port (UART0 too):
+
+| | |
+|---|---|
+| `t` | Every id heard: count, period, last data |
+| a change line | Printed as a frame's data changes: time, id, data, and the bits that came on (`+b2.2`: byte 2 bit 2) or went off (`-b2.2`); a new id says `new` |
+| `s 500` | Speed, 125 to 1000 kbit/s; the rig recovers from bus-off by itself and says so when the speed is wrong |
+| `l` | Listen only: no ACK, nothing sent (the hub then sees its own frames fail, as it would with no Rebel) |
+| `x 437 00 00 04 00 00 00 00 00` | Send one frame (hex id, hex bytes); an id over 0x7FF goes out 29-bit |
+| `p` | Play the FG PCM's cruise frames 0x12D, 0x425 and 0x427 at 10 Hz, so the hub's **Listen only** capture lists something |
+| `v`, `v speed 110` | The PCM cruise signals and the bytes they make; set one: `status` 0 off, 1 on, 2 resume, 7 active (0x12D byte 6 bits 5..3), `enable` and `set` 0/1 (0x425 byte 0 bits 0 and 1), `speed` in km/h (0x425 bytes 1-2, high byte first), `ind` 0/1 (0x427 byte 5 bit 6), per jakka351's DBC |
+| `k` | Transceiver self test, no other node needed: the quiet bus should read high on RX, then a frame sent in no-ACK mode must come back on RX; a FAIL names what to check (3V3, GND, CTX/CRX, RS low) |
+| `c`, `r`, `q`, `h` | Counts with TEC/REC and the bus state; forget the table; change lines off and on; help |
+
+Test: enable the FG bus on the Wheel card with an id and the button masks, hold a cruise
+button on the wheel, and the rig prints that id with the bit that came on and, on release,
+the same bit going off; the idle frame repeats at the table's rate.
+
 Fallback if no frame turns up: the Nexus's own switch inputs (confirm in NSP whether Cruise
 Control takes a ladder on an AVI or momentary DPIs with the integration on), driven by the
 wired-remote outputs' open-drain switches.

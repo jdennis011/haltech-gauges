@@ -26,6 +26,7 @@ pio run -e hub_dev_c3     # Lolin C3 Mini development hub
 pio run -e gauge          # Waveshare gauge
 pio run -e gauge_m5dial   # M5Stack Dial as a gauge
 pio run -e wheel          # steering wheel module (Lolin C3 Mini)
+pio run -e fgtest         # bench rig for the vehicle CAN: ESP32-C3 + SN65HVD230, web page on its own Wi-Fi
 pio test -e native        # host unit tests (scripts/test.ps1 finds a g++ on Windows)
 node scripts/check_page.js # the hub page's script: syntax, and no function declared twice
 .\scripts\release_fw.ps1  # publish hub builds on the site for updates over Wi-Fi

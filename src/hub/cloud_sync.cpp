@@ -472,6 +472,28 @@ bool postStatus() {
     doc["gauges_online"] = hub::stats().gaugesOnline;
     doc["ip"] = WiFi.localIP().toString();
     doc["heap_free"] = ESP.getFreeHeap();
+    // The roster, so the site can count the gauges out there and their builds:
+    // every node that has announced itself, online or not, the wheel included.
+    {
+        hub::Lock lock;
+        hg::proto::HubManager& m = hub::manager();
+        JsonArray arr = doc["gauges"].to<JsonArray>();
+        for (size_t i = 0; i < hg::proto::HubManager::kMaxGauges; i++) {
+            const hg::proto::HubManager::Gauge& g = m.gauge(i);
+            if (!g.used || !g.haveHello) continue;
+            JsonObject o = arr.add<JsonObject>();
+            char buf[24];
+            snprintf(buf, sizeof(buf), "%02X:%02X:%02X:%02X:%02X:%02X", g.mac[0], g.mac[1], g.mac[2],
+                     g.mac[3], g.mac[4], g.mac[5]);
+            o["mac"] = buf;
+            o["online"] = g.online;
+            if (g.haveInfo) {
+                o["board"] = g.info.hwRevision;
+                snprintf(buf, sizeof(buf), "%u.%u.%u", g.info.fwMajor, g.info.fwMinor, g.info.fwPatch);
+                o["fw"] = buf;
+            }
+        }
+    }
     std::string body;
     serializeJson(doc, body);
     Reply r;

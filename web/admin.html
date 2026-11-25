@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>oaGauge admin</title>
+<style>
+/* The same tokens as the main page's stylesheet, trimmed to what this page uses. */
+:root{
+  --bg:#0a0c10;--bg2:#0e1116;--panel:#13171d;--ctl:#1c222b;--ctl-hi:#232a35;
+  --line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--ctl-line:rgba(255,255,255,.1);
+  --fg:#eef1f6;--fg2:#c7ccd6;--dim:#8b94a5;--ok:#36d479;--bad:#ff5e5e;--warn:#ff9f0a;--blue:#0a84ff;--blue2:#5aaeff;
+  --r:16px;--r2:10px;
+  --shadow:inset 0 1px 0 rgba(255,255,255,.035),0 14px 34px -18px rgba(0,0,0,.75);
+  --font:"Inter","SF Pro Text",-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  --mono:"JetBrains Mono","Cascadia Code",ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1100px 520px at 50% -180px,rgba(10,132,255,.16),transparent 62%),
+             radial-gradient(700px 380px at 100% 0,rgba(255,159,10,.07),transparent 60%),var(--bg)}
+a{color:var(--blue2);text-decoration:none}a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:40;background:rgba(10,12,16,.74);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:14px;padding:10px 20px;max-width:1240px;margin:0 auto}
+header h1{margin:0;font-size:16px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+header h1 svg{height:22px;width:auto;display:block}
+header h1 span{color:var(--dim);font-weight:500}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--dim);font:500 12.5px/1 var(--font);white-space:nowrap}
+.chip.on::before,.chip.bad::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.on{background:rgba(54,212,121,.12);color:var(--ok)}.chip.on::before{box-shadow:0 0 8px currentColor}
+.chip.bad{background:rgba(255,94,94,.12);color:var(--bad)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 14px;border-radius:var(--r2);background:var(--ctl);border:1px solid var(--ctl-line);color:var(--fg);font:500 14px var(--font);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--ctl-hi);border-color:var(--line2)}
+.btn.small{height:28px;padding:0 10px;font-size:13px;border-radius:8px}
+main{padding:18px 20px 40px;max-width:1240px;margin:0 auto}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 38%),var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:15px;font-weight:650;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.card h3 .muted{font-weight:500;font-size:14px}
+.muted{color:var(--dim)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.mono{font-family:var(--mono);font-size:.94em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.tile{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 38%),var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.tile .n{font-size:30px;font-weight:650;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .l{font-size:13px;color:var(--dim);margin-top:4px}
+.tile .s{font-size:12.5px;color:var(--fg2);margin-top:6px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:top}
+th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.wrap{overflow-x:auto}
+.msg{min-height:22px;font-size:13.5px;margin:8px 0 0}
+.gate{max-width:520px;margin:60px auto;text-align:center}
+.gate p{color:var(--dim)}
+@media (max-width:720px){main{padding:12px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<div class="top">
+<header>
+  <h1><svg viewBox="58 193 350 77" role="img" aria-label="oaGauge"><path fill="#0a84ff" d="M105.1 240Q105.1 246 101.8 249.4Q98.4 252.8 92.4 252.8H74Q68 252.8 64.6 249.4Q61.2 246 61.2 240V221.6Q61.2 215.6 64.6 212.2Q68 208.8 74 208.8H92.4Q98.4 208.8 101.8 212.2Q105.1 215.6 105.1 221.6ZM91.2 222.8Q91.2 219.6 88 219.6H78.4Q75.2 219.6 75.2 222.8V238.8Q75.2 242 78.4 242H88Q91.2 242 91.2 238.8Z"/><path fill="#ff9f0a" d="M129.1 241.6Q133.4 241.6 138.7 240V235.2H127.1Q125.9 235.2 125.1 236Q124.3 236.8 124.3 238V238.8Q124.3 240 125.1 240.8Q125.9 241.6 127.1 241.6ZM114.3 210.4Q129 208.8 140.7 208.8Q146.1 208.8 149.4 212.1Q152.7 215.4 152.7 220.8V252H140.3L139.5 248Q135.8 250.5 131.8 251.6Q127.8 252.8 124.3 252.8H121.1Q116.2 252.8 113.3 249.9Q110.3 247 110.3 242.1V235.2Q110.3 230.3 113.3 227.4Q116.2 224.5 121.1 224.5H138.7V222.8Q138.7 219.6 135.5 219.6H114.3Z"/><path fill="#f2f2f7" d="M208.6 250.8Q189.9 252.8 174.3 252.8Q166.4 252.8 162.8 249.1Q159.1 245.4 159.1 237.6V212Q159.1 203.7 162.9 199.9Q166.7 196.1 175.1 196.1H203.8V207.3H178.3Q173.5 207.3 173.5 212V237.6Q173.5 239.5 174.5 240.5Q175.6 241.6 177.5 241.6Q186.7 241.6 194.2 241.2V229.6H183.9V220H208.6Z"/><path fill="#f2f2f7" d="M233.5 241.6Q237.8 241.6 243.1 240V235.2H231.5Q230.3 235.2 229.5 236Q228.7 236.8 228.7 238V238.8Q228.7 240 229.5 240.8Q230.3 241.6 231.5 241.6ZM218.7 210.4Q233.4 208.8 245.1 208.8Q250.5 208.8 253.8 212.1Q257.1 215.4 257.1 220.8V252H244.7L243.9 248Q240.2 250.5 236.2 251.6Q232.2 252.8 228.7 252.8H225.5Q220.6 252.8 217.7 249.9Q214.7 247 214.7 242.1V235.2Q214.7 230.3 217.7 227.4Q220.6 224.5 225.5 224.5H243.1V222.8Q243.1 219.6 239.9 219.6H218.7Z"/><path fill="#f2f2f7" d="M295.6 252.8H284L283.2 248.8Q279.5 251.3 275.6 252.1Q271.8 252.8 267.5 252.8Q261.6 252.8 258.3 249.5Q255 246.2 255 240.8V209.6H269.4V238.4Q269.4 241.6 272.6 241.6Q276.3 241.6 279.4 240.3Q282.4 239 283.2 238V209.6H297.6V252H295.6Z"/><path fill="#f2f2f7" d="M332.5 241.6Q336.3 241.6 340.9 240V221.6Q336.3 220 332.5 220Q330.1 220 328.9 221.1Q327.7 222.2 327.7 224.4V237.2Q327.7 239.4 328.9 240.5Q330.1 241.6 332.5 241.6ZM355.3 209.6V254.4Q355.3 259.8 352 263.1Q348.7 266.4 343.3 266.4H319.7V256H337.7Q340.9 256 340.9 252.8V249.6Q337.6 251.2 334.3 252Q331 252.8 327.7 252.8Q321.4 252.8 317.3 248.7Q313.3 244.6 313.3 238.4V223.2Q313.3 217 317.3 212.9Q321.4 208.8 327.7 208.8Q331.4 208.8 335 209.8Q338.6 210.8 341.7 212.8L342.5 209.6Z"/><path fill="#f2f2f7" d="M379.2 226.4H390.4V224.8Q390.4 222.6 389.2 221.5Q388 220.4 385.6 220.4H384Q381.6 220.4 380.4 221.5Q379.2 222.6 379.2 224.8ZM399.2 252.8H386Q382.3 252.8 379.4 251.7Q376.6 250.6 374.5 248.5Q372.4 246.4 371.3 243.6Q370.1 240.8 370.1 237.2V224.4Q370.1 217.4 374.1 213.1Q378.1 208.8 385.6 208.8H384.8Q392.3 208.8 396.3 213.1Q400.3 217.4 400.3 224.4V236.8H379.2V237.2Q379.2 239.6 380.9 241Q382.6 242.4 386 242.4H404.8V251.2Q402.1 252 399.2 252.8Z"/></svg><span>admin</span></h1>
+  <span class="chip" id="who">loading…</span>
+  <span class="spacer"></span>
+  <a class="btn small" href="/">The site</a>
+  <button class="btn small" id="refresh">Refresh</button>
+</header>
+</div>
+<main>
+  <div class="gate" id="gate" style="display:none">
+    <h2 id="gate-title">Sign in first</h2>
+    <p id="gate-text">This page is for the site's owner. Sign in on <a href="/#settings">the site</a> with the admin account, then come back.</p>
+  </div>
+  <div id="dash" style="display:none">
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><h3>Firmware on the site <span class="muted" id="fw-note"></span></h3><div class="wrap"><table id="fw"><thead><tr><th>Build</th><th>Version</th><th>Date</th><th class="num">Size</th><th>Notes</th><th>In use</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h3>Hubs <span class="muted" id="hubs-note"></span></h3><div class="wrap"><table id="hubs"><thead><tr><th>Hub</th><th>Account</th><th>Board</th><th>Firmware</th><th>Gauges</th><th>Last check-in</th><th>Uptime</th><th class="num">Free heap</th><th>Linked</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h3>Gauges <span class="muted" id="gauges-note"></span></h3><div class="wrap"><table id="gauges"><thead><tr><th>MAC</th><th>Board</th><th>Firmware</th><th>Hub</th><th>State</th><th>Last online</th><th>First seen</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h3>Accounts <span class="muted" id="acc-note"></span></h3><div class="wrap"><table id="accounts"><thead><tr><th>Email</th><th>Name</th><th>Last here</th><th>First seen</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="msg muted" id="footnote"></div>
+  </div>
+</main>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+function el(tag, attrs, ...children) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v != null) { if (k === 'class') e.className = v; else e.setAttribute(k, v); }
+  for (const c of children) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const ago = (t, now) => {
+  if (!t) return 'never';
+  const s = Math.max(0, Math.round((now - t) / 1000));
+  if (s < 90) return s + ' s ago';
+  if (s < 5400) return Math.round(s / 60) + ' min ago';
+  if (s < 2 * 86400) return Math.round(s / 3600) + ' h ago';
+  return Math.round(s / 86400) + ' d ago';
+};
+const uptime = s => s >= 86400 ? Math.floor(s / 86400) + 'd ' + Math.floor(s % 86400 / 3600) + 'h' : s >= 3600 ? Math.floor(s / 3600) + 'h ' + Math.floor(s % 3600 / 60) + 'm' : Math.floor(s / 60) + 'm';
+const kb = n => n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : (n / 1024).toFixed(0) + ' KB';
+const date = t => t ? new Date(t).toLocaleDateString() : '';
+const newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; };
+const CHIP_NAMES = { esp32c6: 'Hub, ESP32-C6', esp32p4: 'Hub, ESP32-P4', 'gauge-ws175': 'Gauge, Waveshare 1.75"', 'gauge-m5dial': 'Gauge, M5Stack Dial', 'wheel-c3': 'Steering wheel, ESP32-C3' };
+const CHIP_OF_BOARD = { 1: 'gauge-ws175', 2: 'gauge-m5dial', 3: 'wheel-c3' };
+
+function tile(n, label, sub) { return el('div', { class: 'tile' }, el('div', { class: 'n' }, n), el('div', { class: 'l' }, label), sub ? el('div', { class: 's' }, sub) : null); }
+
+function render(d) {
+  const now = d.now, t = d.totals;
+  const tiles = $('#tiles'); tiles.innerHTML = '';
+  tiles.append(
+    tile(t.accounts, 'accounts', t.accountsSeen + ' seen since the stamps began'),
+    tile(t.active24h, 'people here in 24 h', t.active7d + ' in 7 d, ' + t.active30d + ' in 30 d'),
+    tile(t.hubs, 'hubs linked', t.hubsOnline + ' checked in within 15 min, ' + t.hubs7d + ' this week'),
+    tile(t.gauges, 'gauges reported', t.gaugesOnline + ' online now, ' + t.gauges30d + ' seen in 30 d' + (t.wheels ? ', plus ' + t.wheels + ' wheel module(s)' : '')));
+
+  // Firmware: each build and how many hubs or gauges run it, or lag behind it.
+  const fwBody = $('#fw tbody'); fwBody.innerHTML = '';
+  let builds = 0;
+  for (const [chip, m] of Object.entries(d.firmware)) {
+    const users = chip.startsWith('esp32') ? d.hubs.filter(h => h.chip === chip).map(h => h.fw) : d.gauges.filter(g => CHIP_OF_BOARD[g.board] === chip).map(g => g.fw);
+    const onIt = m ? users.filter(v => v === m.version).length : 0, behind = m ? users.filter(v => v && newer(m.version, v)).length : 0, ahead = m ? users.filter(v => v && newer(v, m.version)).length : 0;
+    const use = users.length ? [onIt + ' of ' + users.length + ' on it', behind ? el('span', { class: 'warn' }, ', ' + behind + ' behind') : null, ahead ? el('span', { class: 'muted' }, ', ' + ahead + ' ahead') : null] : [el('span', { class: 'muted' }, 'none reporting')];
+    if (m) builds++;
+    fwBody.append(el('tr', {},
+      el('td', {}, el('div', {}, CHIP_NAMES[chip] || chip), el('div', { class: 'mono muted' }, chip)),
+      el('td', { class: 'mono' }, m ? m.version : el('span', { class: 'muted' }, 'no build')),
+      el('td', {}, m ? m.date || '' : ''),
+      el('td', { class: 'num' }, m ? kb(m.size || 0) : ''),
+      el('td', { class: 'muted' }, m ? m.notes || '' : ''),
+      el('td', {}, ...use)));
+  }
+  $('#fw-note').textContent = builds + ' of ' + Object.keys(d.firmware).length + ' builds published';
+
+  const hubBody = $('#hubs tbody'); hubBody.innerHTML = '';
+  for (const h of d.hubs) {
+    const online = now - h.lastSeen < 15 * 60 * 1000;
+    const known = h.gauges.length, up = h.gauges.filter(g => g.online).length;
+    hubBody.append(el('tr', {},
+      el('td', {}, el('div', {}, h.name || 'hub'), el('div', { class: 'mono muted' }, h.hubId)),
+      el('td', {}, h.email),
+      el('td', {}, el('div', {}, h.board), el('div', { class: 'mono muted' }, h.chip)),
+      el('td', {}, el('span', { class: 'mono' }, h.fw), h.latest && h.fw && newer(h.latest, h.fw) ? el('span', { class: 'warn' }, ' (' + h.latest + ' on the site)') : null),
+      el('td', {}, known ? up + ' of ' + known + ' online' : (h.gaugesOnline + ' online')),
+      el('td', {}, el('span', { class: 'chip ' + (online ? 'on' : 'bad') }, ago(h.lastSeen, now))),
+      el('td', {}, uptime(h.uptime_s)),
+      el('td', { class: 'num' }, h.heap_free ? kb(h.heap_free) : ''),
+      el('td', {}, date(h.created))));
+  }
+  if (!d.hubs.length) hubBody.append(el('tr', {}, el('td', { colspan: 9, class: 'muted' }, 'No hub has linked to an account yet.')));
+  $('#hubs-note').textContent = d.hubs.length + ' linked';
+
+  const gBody = $('#gauges tbody'); gBody.innerHTML = '';
+  const hubName = Object.fromEntries(d.hubs.map(h => [h.hubId, h.name || h.hubId]));
+  for (const g of d.gauges) {
+    const latest = d.firmware[CHIP_OF_BOARD[g.board]];
+    gBody.append(el('tr', {},
+      el('td', { class: 'mono' }, g.mac),
+      el('td', {}, g.boardName),
+      el('td', {}, el('span', { class: 'mono' }, g.fw || '?'), latest && g.fw && newer(latest.version, g.fw) ? el('span', { class: 'warn' }, ' (' + latest.version + ' on the site)') : null),
+      el('td', {}, el('div', {}, hubName[g.hubId] || ''), el('div', { class: 'mono muted' }, g.hubId)),
+      el('td', {}, el('span', { class: 'chip ' + (g.online ? 'on' : '') }, g.online ? 'online' : 'offline')),
+      el('td', {}, ago(g.lastSeen, now)),
+      el('td', {}, date(g.first))));
+  }
+  if (!d.gauges.length) gBody.append(el('tr', {}, el('td', { colspan: 7, class: 'muted' }, 'No hub has reported a gauge yet: hubs on 0.3.22 or newer send their roster with every check-in.')));
+  $('#gauges-note').textContent = d.gauges.length + ' reported by the hubs';
+
+  const aBody = $('#accounts tbody'); aBody.innerHTML = '';
+  for (const a of d.accounts) aBody.append(el('tr', {}, el('td', {}, a.email), el('td', {}, a.name), el('td', {}, ago(a.lastSeen, now)), el('td', {}, date(a.first))));
+  if (!d.accounts.length) aBody.append(el('tr', {}, el('td', { colspan: 4, class: 'muted' }, 'No visits stamped yet: a signed-in visit to the site records one.')));
+  $('#acc-note').textContent = d.accounts.length + ' seen, ' + t.accounts + ' with storage';
+  $('#footnote').textContent = 'Hubs check in every five minutes; a visit is stamped at most every ten. Loaded ' + new Date(now).toLocaleTimeString() + '.';
+}
+
+async function load() {
+  $('#who').textContent = 'loading…'; $('#who').className = 'chip';
+  let me;
+  try { me = await (await fetch('/api/me')).json(); } catch (e) { me = { signedIn: false }; }
+  if (!me.signedIn) { $('#who').textContent = 'signed out'; $('#gate').style.display = ''; $('#dash').style.display = 'none'; return; }
+  $('#who').textContent = me.email;
+  const r = await fetch('/api/admin/summary');
+  const d = await r.json();
+  if (!r.ok) {
+    $('#gate-title').textContent = r.status === 403 ? 'Not an admin account' : 'Could not load';
+    $('#gate-text').textContent = (d.error || r.statusText) + (r.status === 403 ? '. Add the account to ADMIN_EMAILS in wrangler.jsonc and deploy.' : '');
+    $('#gate').style.display = ''; $('#dash').style.display = 'none'; $('#who').className = 'chip bad';
+    return;
+  }
+  $('#who').className = 'chip on';
+  $('#gate').style.display = 'none'; $('#dash').style.display = '';
+  render(d);
+}
+$('#refresh').addEventListener('click', load);
+load();
+setInterval(load, 60 * 1000);
+</script>
+</body>
+</html>

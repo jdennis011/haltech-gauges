@@ -58,6 +58,8 @@ export default {
     if (path.startsWith('/fw/')) return firmwareApi(request, env, path);
     if (path === '/api/me' || path.startsWith('/api/auth/')) return auth(request, env, path);
     if (path === '/api/hubs' || path.startsWith('/api/hubs/')) return hubsApi(request, env, path, await sessionUser(request, env));
+    if (path === '/api/admin' || path.startsWith('/api/admin/')) return adminApi(request, env, path, await sessionUser(request, env));
+    if (path === '/admin' || path === '/admin/') return env.ASSETS.fetch(new URL('/admin.html', url));
 
     if (path.startsWith('/api/')) {
       const user = await sessionUser(request, env);
@@ -168,6 +170,7 @@ function configImages(cfg) {
 async function auth(request, env, path) {
   if (path === '/api/me') {
     const user = await sessionUser(request, env);
+    if (user && !user.hub) await noteSeen(env, user);
     return json({ signedIn: !!user, email: user ? user.email : null, name: user ? user.name : null, picture: user ? user.picture : null, clientId: env.GOOGLE_CLIENT_ID || '' });
   }
   if (request.method !== 'POST') return json({ ok: false, error: 'POST only' }, 405);
@@ -318,6 +321,14 @@ async function hubsApi(request, env, path, user) {
     if (!rec) return json({ ok: false, error: 'unknown hub' }, 404);
     Object.assign(rec, { lastSeen: Date.now(), fw: String(body.fw || rec.fw || '').slice(0, 32), board: String(body.board || rec.board || '').slice(0, 64), chip: String(body.chip || rec.chip || '').slice(0, 16),
       gaugesOnline: Number(body.gauges_online) || 0, ip: String(body.ip || '').slice(0, 40), uptime_s: Number(body.uptime_s) || 0, heap_free: Number(body.heap_free) || 0 });
+    // The roster the hub sent (hub 0.3.22 on): the nodes that have announced
+    // themselves, online or not. Kept on the hub's record, and each gauge gets a
+    // record of its own so the admin page can count them across every hub.
+    if (Array.isArray(body.gauges)) {
+      rec.gauges = body.gauges.slice(0, 16).filter(g => g && MAC_RE.test(String(g.mac || '')))
+        .map(g => ({ mac: g.mac, online: !!g.online, board: Number(g.board) || 0, fw: String(g.fw || '').slice(0, 16) }));
+      for (const g of rec.gauges) await noteGauge(env, g, user.hub);
+    }
     await env.HG.put('hub:' + user.hub, JSON.stringify(rec));
     return json({ ok: true });
   }
@@ -382,6 +393,106 @@ async function firmwareApi(request, env, path) {
     return new Response(bin, { headers: { 'content-type': 'application/octet-stream', 'content-length': String(bin.byteLength), 'cache-control': 'public, max-age=300', ...FW_HEADERS } });
   }
   return json({ ok: false, error: 'not found' }, 404);
+}
+
+// ------------------------------------------------------------------- admin
+// A page for the site's owner (the Worker secret ADMIN_EMAILS, comma-separated):
+// the builds on the site, the accounts and when they were last here, the hubs and
+// their check-ins, and the gauges the hubs have reported. Everything comes from KV:
+// seen:<sub> is stamped by /api/me at most every ten minutes, gauge:<mac> by the
+// hubs' status check-ins.
+
+const SEEN_EVERY_MS = 10 * 60 * 1000;
+const ADMIN_CHIPS = [...FW_CHIPS, 'wheel-c3'];
+const GAUGE_BOARDS = { 1: 'Waveshare 1.75"', 2: 'M5Stack Dial', 3: 'Steering wheel' };
+
+const isAdmin = (env, user) => !!user && !user.hub && !!user.email &&
+  String(env.ADMIN_EMAILS || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean).includes(user.email.toLowerCase());
+
+async function noteSeen(env, user) {
+  if (!env.HG) return;
+  const k = 'seen:' + user.sub;
+  const old = await env.HG.get(k, 'json');
+  if (old && Date.now() - (old.t || 0) < SEEN_EVERY_MS) return;
+  await env.HG.put(k, JSON.stringify({ email: user.email || '', name: user.name || '', t: Date.now(), first: (old && old.first) || Date.now() }));
+}
+
+async function noteGauge(env, g, hubId) {
+  const k = 'gauge:' + g.mac;
+  const old = await env.HG.get(k, 'json');
+  const now = Date.now();
+  // Written when new, when something about it changed, or hourly while it is online.
+  const changed = !old || old.hubId !== hubId || old.board !== g.board || old.fw !== g.fw;
+  if (!changed && !(g.online && now - (old.lastSeen || 0) > 3600 * 1000)) return;
+  await env.HG.put(k, JSON.stringify({ mac: g.mac, hubId, board: g.board, fw: g.fw, first: (old && old.first) || now, lastSeen: g.online ? now : ((old && old.lastSeen) || 0) }));
+}
+
+// Every key under a prefix, in pages.
+async function listAll(env, prefix, limit = 5000) {
+  const keys = [];
+  let cursor;
+  do {
+    const page = await env.HG.list({ prefix, cursor });
+    keys.push(...page.keys);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor && keys.length < limit);
+  return keys;
+}
+
+async function adminApi(request, env, path, user) {
+  if (!user) return json({ ok: false, error: 'sign in first' }, 401);
+  if (!isAdmin(env, user)) return json({ ok: false, error: 'not an admin account' }, 403);
+  if (!env.HG) return json({ ok: false, error: 'storage is not set up on this site' }, 503);
+  if (path !== '/api/admin/summary' || request.method !== 'GET') return json({ ok: false, error: 'not found' }, 404);
+  const now = Date.now();
+
+  const firmware = {};
+  for (const chip of ADMIN_CHIPS) firmware[chip] = await env.HG.get('fw:' + chip + ':manifest', 'json');
+
+  const accounts = [];
+  for (const k of await listAll(env, 'seen:')) {
+    const s = await env.HG.get(k.name, 'json');
+    if (s) accounts.push({ email: s.email, name: s.name, lastSeen: s.t, first: s.first || s.t });
+  }
+  accounts.sort((a, b) => b.lastSeen - a.lastSeen);
+  // Accounts with anything stored: the index keys. Older than the seen stamps, so
+  // this is the fuller count of people who have signed in.
+  const indexKeys = (await listAll(env, 'u:')).filter(k => /^u:[^:]+:index$/.test(k.name));
+
+  const hubs = [];
+  for (const k of await listAll(env, 'hub:')) {
+    const h = await env.HG.get(k.name, 'json');
+    if (!h) continue;
+    hubs.push({ hubId: h.hubId || k.name.slice(4), name: h.name || '', email: h.email || '', board: h.board || '', chip: h.chip || '', fw: h.fw || '',
+      latest: await latestVersion(env, h.chip), created: h.created || 0, lastSeen: h.lastSeen || 0, gaugesOnline: h.gaugesOnline || 0,
+      gauges: h.gauges || [], uptime_s: h.uptime_s || 0, heap_free: h.heap_free || 0, ip: h.ip || '' });
+  }
+  hubs.sort((a, b) => b.lastSeen - a.lastSeen);
+
+  const gauges = [];
+  for (const k of await listAll(env, 'gauge:')) {
+    const g = await env.HG.get(k.name, 'json');
+    if (g) gauges.push({ ...g, boardName: GAUGE_BOARDS[g.board] || (g.board ? 'board ' + g.board : 'unknown') });
+  }
+  gauges.sort((a, b) => b.lastSeen - a.lastSeen);
+  const online = new Set();
+  for (const h of hubs) if (now - h.lastSeen < 15 * 60 * 1000) for (const g of h.gauges) if (g.online) online.add(g.mac);
+  for (const g of gauges) g.online = online.has(g.mac);
+
+  const within = (list, field, ms) => list.filter(x => now - (x[field] || 0) < ms).length;
+  const day = 24 * 3600 * 1000;
+  return json({
+    now,
+    firmware,
+    totals: {
+      accounts: indexKeys.length, accountsSeen: accounts.length,
+      active24h: within(accounts, 'lastSeen', day), active7d: within(accounts, 'lastSeen', 7 * day), active30d: within(accounts, 'lastSeen', 30 * day),
+      hubs: hubs.length, hubsOnline: within(hubs, 'lastSeen', 15 * 60 * 1000), hubs7d: within(hubs, 'lastSeen', 7 * day),
+      gauges: gauges.filter(g => g.board !== 3).length, wheels: gauges.filter(g => g.board === 3).length,
+      gaugesOnline: gauges.filter(g => g.online && g.board !== 3).length, gauges30d: gauges.filter(g => g.board !== 3 && now - g.lastSeen < 30 * day).length,
+    },
+    accounts, hubs, gauges,
+  });
 }
 
 // ------------------------------------------------------------ user storage

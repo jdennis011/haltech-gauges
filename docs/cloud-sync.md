@@ -54,7 +54,9 @@ each other. A hub linked to a second account leaves the first.
   the revision it last applied, which is how it tells a deletion it should follow from an item it
   should send up.
 - The hub checks in with its state every five minutes (`POST /api/hubs/status`) for the site's
-  Hubs card.
+  Hubs card. From hub 0.3.22 the check-in carries the roster too (`gauges`: each node's
+  MAC, board, firmware and whether it is online), which the site keeps per gauge for the
+  admin page.
 - It all runs on a task of its own on the hub, one request at a time, and waits when the hub has
   less than 96 KB free, since a TLS connection needs about 45 KB. On the C3 development board
   that is most of the time; the C6 and the P4 have room.
@@ -80,3 +82,25 @@ each other. A hub linked to a second account leaves the first.
 | `POST /api/cloud/unlink`, `POST /api/cloud/sync` | |
 
 The site's address is `HUB_CLOUD_URL` in `src/hub/hub_config.h`.
+
+## The admin page
+
+**https://oagauge.online/admin** is for the site's owner: the accounts listed in the
+Worker secret `ADMIN_EMAILS` (comma-separated; `npx wrangler secret put ADMIN_EMAILS`, kept
+out of `wrangler.jsonc` so no address lands in the public repo), signed in on the site.
+Anyone else gets a refusal. It shows:
+
+- the builds on the site, one row per chip, with how many hubs or gauges run that version
+  and how many are behind it;
+- the hubs: account, board, firmware (and the newer version on the site, if any), gauges
+  online, last check-in, uptime, free heap, when it linked;
+- the gauges every hub has reported, by MAC: board, firmware, which hub, whether online at
+  the hub's last check-in, when last online and first seen;
+- the accounts and when each was last here.
+
+What it counts comes from KV: `seen:<sub>` is stamped by `GET /api/me` (the page's first
+request) at most every ten minutes per account; `gauge:<mac>` is written from the hubs'
+check-ins when a gauge is new, changes hub, board or firmware, or hourly while online;
+`u:<sub>:index` counts the accounts that have stored anything. The page is
+`web/admin.html`, served by the Worker at `/admin`, and reads `GET /api/admin/summary`.
+It refreshes itself every minute.

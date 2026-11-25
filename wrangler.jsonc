@@ -28,4 +28,6 @@
     "GOOGLE_CLIENT_ID": "1009412840418-bija2apj832g6bop2sqsue7q889hrvu8.apps.googleusercontent.com"
   }
   // SESSION_SECRET is a Worker secret (wrangler secret put SESSION_SECRET), never in this file.
+  // ADMIN_EMAILS (the Google accounts allowed to open /admin, comma-separated) is a Worker
+  // secret too (wrangler secret put ADMIN_EMAILS), so the owner's address stays out of the repo.
 }

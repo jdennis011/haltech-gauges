@@ -17,6 +17,8 @@ mkdirSync(join(dist, 'fonts'), { recursive: true });
 const page = readFileSync(join(root, 'web', 'index.html'), 'utf8');
 if (!page.includes('<html lang="en">')) throw new Error('web/index.html: expected <html lang="en">');
 writeFileSync(join(dist, 'index.html'), page.replace('<html lang="en">', '<html lang="en" data-online="1">'));
+// The owner's admin page (served at /admin, docs/cloud-sync.md).
+copyFileSync(join(root, 'web', 'admin.html'), join(dist, 'admin.html'));
 
 // Templates, and the list the hub's /api/templates returns.
 const templateDir = join(root, 'assets', 'templates');

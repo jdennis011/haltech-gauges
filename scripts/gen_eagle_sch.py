@@ -458,8 +458,9 @@ def build_library():
         "POLOLU-D36V28F-PLACEHOLDER",
         {"VIN": "VIN", "EN": "EN", "GND@1": "GND1", "VOUT": "VOUT", "GND@2": "GND2"})
     # Rev B of the P4 carrier (hub_carrier_p4_rev_b). SOT-23 pin maps are the
-    # usual ones (FETs G S D, PNP B E C, TL431 REF A K, XC6206 GND VOUT VIN,
-    # BAT54S A1 K2 COM): confirm against the LCSC part chosen before layout.
+    # usual ones (FETs G S D, PNP B E C, XC6206 GND VOUT VIN, BAT54S A1 K2 COM):
+    # confirm against the LCSC part chosen before layout. The TL431 and MCP4531
+    # maps are those parts' own, as laid out on the rev B PCB in EasyEDA.
     add("MICROFIT-2X3", "J", box_symbol("MICROFIT-2X3", ["1", "2", "3", "4", "5", "6"], [], 4 * G),
         "MOLEX-43045-0612", {str(i): str(i) for i in range(1, 7)})
     for count in (3, 6):
@@ -471,8 +472,10 @@ def build_library():
         {"G": "1", "S": "2", "D": "3"})
     add("PNP-SOT23", "Q", box_symbol("PNP", ["B"], ["E", "C"], 4 * G), "SOT23",
         {"B": "1", "E": "2", "C": "3"})
+    # TI's TL431AIDBZR: cathode 1, REF 2, anode 3. A TL432 or a CJ431 has REF and
+    # the cathode the other way round and does not fit this map.
     add("TL431-SOT23", "U", box_symbol("TL431", ["REF", "A"], ["K"], 4 * G), "SOT23",
-        {"REF": "1", "A": "2", "K": "3"})
+        {"K": "1", "REF": "2", "A": "3"})
     add("BAT54S", "D", box_symbol("BAT54S", ["A1", "K2"], ["COM"], 4 * G), "SOT23",
         {"A1": "1", "K2": "2", "COM": "3"})
     add("BAS70", "D", two_pin("DIODE", "A", "K", draw_diode), "SOT23", {"A": "1", "K": "3"})
@@ -480,8 +483,8 @@ def build_library():
         {"GND": "1", "VOUT": "2", "VIN": "3"})
     add("MCP4531-MSOP", "U",
         box_symbol("MCP4531", ["VDD", "SCL", "SDA", "VSS"], ["A0", "P0A", "P0W", "P0B"], 8 * G),
-        "MSOP8", {"VDD": "1", "SCL": "2", "SDA": "3", "VSS": "4", "P0B": "5", "P0W": "6",
-                  "P0A": "7", "A0": "8"})
+        "MSOP8", {"A0": "1", "SCL": "2", "SDA": "3", "VSS": "4", "P0A": "5", "P0W": "6",
+                  "P0B": "7", "VDD": "8"})
     return symbols, sets
 
 
@@ -747,12 +750,13 @@ def hub_carrier_p4_rev_b():
          "Wired remote for the head unit: J13 1x6 (GND, REM, SW1-SW4). Q3-Q6 switch R30-R33 (through-hole, unfitted until the head unit is known) to REM from GPIO2-5. U8 MCP4531 (DNP) is the digital-pot alternative on the board's I2C, wiper to REM.",
          "Clock U5 on GPIO7/8 with INT on GPIO31; BT1 ML2032 ONLY, charged through U6 (3.0 V), D6 and R21 when JP2 is fitted. GPS socket J12: GPIO28 in, 29 out, 30 PPS, 50 off (Q1); R24 keeps the GPS on while the P4 is in reset.",
          "J11 pin 5 (chain sense) goes to GPIO51 with R44's pull-up: low while a chain plug is in. Not used by the firmware yet.",
+         "U9 is TI's TL431AIDBZR (LCSC C23892): pin 1 cathode, 2 REF, 3 anode. LCSC C3113 is a CJ431 with REF and the cathode the other way round: it does not fit. U8 MCP4531 MSOP-8: A0 1, SCL 2, SDA 3, VSS 4, P0A 5, P0W 6, P0B 7, VDD 8; DNP.",
          "Footprints are generic or placeholders except U4 and J12: replace them with the LCSC parts' own before layout. LCSC numbers marked unchecked in docs/bom-jlcpcb.md are to be confirmed in EasyEDA."])
 
     # 12 V input, the buck, and the over-voltage cutoff between the buck and the rail
     s.part("J10", "MICROFIT-2X2", "43045-0412 ECU", 14, 150)
     s.part("D1", "TVS-SMB", "SMBJ26CA", 34, 150, LCSC="C515606")
-    s.part("D2", "SCHOTTKY-SMA", "SS34", 54, 150, LCSC="C8678")
+    s.part("D2", "SCHOTTKY-SMA", "SS36", 54, 150, LCSC="C16015")
     s.part("C1", "CPOL-8X10", "100u 50V", 74, 150, LCSC="C116241")
     s.part("C2", "C0805", "1u 50V", 94, 150, LCSC="C28323")
     s.part("U1", "POLOLU-D36V28F5", "D36V28F5", 18, 136)
@@ -760,11 +764,11 @@ def hub_carrier_p4_rev_b():
     s.part("C4", "C0805", "10u 25V", 66, 140, LCSC="C15850")
     s.part("TP6", "TESTPOINT", "+5V_RAW", 86, 140)
     s.part("Q7", "PFET-SOT23", "AO3401A", 46, 131, LCSC="C15127")
-    s.part("Q8", "PNP-SOT23", "MMBT3906", 66, 131)
-    s.part("U9", "TL431-SOT23", "TL431", 86, 131, LCSC="C3113")
+    s.part("Q8", "PNP-SOT23", "MMBT3906LT1G", 66, 131, LCSC="C53444")
+    s.part("U9", "TL431-SOT23", "TL431AIDBZR", 86, 131, LCSC="C23892")
     s.part("R40", "R0805", "10k", 106, 140, LCSC="C17414")
     s.part("R41", "R0805", "2k2", 106, 135, LCSC="C17520")
-    s.part("R42", "R0805", "15k", 106, 130)
+    s.part("R42", "R0805", "15k", 106, 130, LCSC="C17475")
     s.part("R43", "R0805", "10k", 126, 140, LCSC="C17414")
     s.part("C19", "C0805", "100n", 126, 135, LCSC="C49678")
     s.part("C5", "C0805", "10u 25V", 126, 130, LCSC="C15850")
@@ -810,19 +814,19 @@ def hub_carrier_p4_rev_b():
     s.part("C10", "C0805", "100n", 128, 62, LCSC="C49678")
     s.part("R1", "R0805", "10k", 62, 57, LCSC="C17414")
     s.part("R2", "R0805", "10k", 84, 57, LCSC="C17414")
-    s.part("R8", "R0805", "150k", 106, 57)
+    s.part("R8", "R0805", "150k", 106, 57, LCSC="C17470")
     s.part("R9", "R0805", "10k", 128, 57, LCSC="C17414")
 
     # Real-time clock and the ML2032 charger as built on rev A
     s.part("U5", "DS3231SN", "DS3231SN#", 30, 44, LCSC="C9866")
     s.part("C14", "C0805", "100n", 62, 50, LCSC="C49678")
     s.part("R20", "R0805", "10k", 84, 50, LCSC="C17414")
-    s.part("BT1", "BATTERY-2032", "ML2032 holder", 62, 43)
+    s.part("BT1", "BATTERY-2032", "ML2032 holder", 62, 43, LCSC="C238065")
     s.part("C15", "C0805", "100n", 84, 43, LCSC="C49678")
-    s.part("U6", "XC6206", "XC6206P302MR", 106, 46)
+    s.part("U6", "XC6206", "XC6206P302MR", 106, 46, LCSC="C9972")
     s.part("C17", "C0805", "1u 50V", 128, 50, LCSC="C28323")
     s.part("C18", "C0805", "1u 50V", 128, 43, LCSC="C28323")
-    s.part("D6", "BAS70", "BAS70", 62, 36)
+    s.part("D6", "BAS70", "BAS70", 62, 36, LCSC="C134374")
     s.part("R21", "R0805", "1k", 84, 36, LCSC="C17513")
     s.part("JP2", "JUMPER-2", "ML2032 CHARGE", 106, 36)
 

@@ -156,11 +156,11 @@ part is placed, and fill in the blank ones.
 | J11, J14 | 2 | Molex | 43045-0612 | Micro-Fit 3.0 header, 2x3, vertical: chain, vehicle CAN | THT, 6 pins + 2 pegs | THT | | Housings 43025-0600, terminals 43030-0007 |
 | R44 | 1 | Yageo | RC0805FR-074K7L | 4.7 k, chain sense pull-up | 0805 | SMT | C17673 | unchecked |
 | Q7 | 1 | Alpha & Omega | AO3401A | P-channel MOSFET 30 V 4 A, 5 V rail cutoff | SOT-23 | SMT | C15127 | unchecked |
-| Q8 | 1 | onsemi | MMBT3906 | PNP, lifts Q7's gate on over-voltage | SOT-23 | SMT | | Any SOT-23 PNP (S8550) with pins B, E, C |
-| U9 | 1 | Texas Instruments | TL431AIDBZR | 2.495 V shunt reference; trips the cutoff at 6.24 V | SOT-23 | SMT | C3113 | unchecked; the generic footprint assumes pins REF, A, K: check the part chosen |
+| Q8 | 1 | onsemi | MMBT3906LT1G | PNP, lifts Q7's gate on over-voltage | SOT-23 | SMT | C53444 | Any SOT-23 PNP (S8550) with pins B, E, C |
+| U9 | 1 | Texas Instruments | TL431AIDBZR | 2.495 V shunt reference; trips the cutoff at 6.24 V | SOT-23 | SMT | C23892 | Pins 1 cathode, 2 REF, 3 anode, and the PCB is laid out for that. Not C3113: that is a CJ431, with REF and the cathode the other way round, and the cutoff would not work |
 | R40, R43 | 2 | Yageo | RC0805FR-0710KL | 10 k: Q7 gate pull-down, divider bottom | 0805 | SMT | C17414 | |
 | R41 | 1 | Yageo | RC0805FR-072K2L | 2.2 k, TL431 to Q8 base | 0805 | SMT | C17520 | unchecked |
-| R42 | 1 | Yageo | RC0805FR-0715KL | 15 k, divider top | 0805 | SMT | | |
+| R42 | 1 | Yageo | RC0805FR-0715KL | 15 k, divider top | 0805 | SMT | C17475 | unchecked |
 | C19 | 1 | Samsung | CL21B104KBCNNNC | 100 nF across the divider bottom | 0805 | SMT | C49678 | |
 | Q2 | 1 | Alpha & Omega | AO3400A | N-channel MOSFET, logic level, horn relay input | SOT-23 | SMT | C20917 | unchecked. A 2N7002 works only with JP4 fitted |
 | D8 | 1 | Nexperia | BAT54S,215 | Dual series Schottky, the charge pump | SOT-23 | SMT | C47546 | unchecked; pins A1, K2, common |
@@ -175,11 +175,12 @@ part is placed, and fill in the blank ones.
 | Q3, Q4, Q5, Q6 | 4 | Nexperia | 2N7002,215 | N-channel MOSFET, wired-remote switches | SOT-23 | SMT | C8545 | |
 | R30, R31, R32, R33 | 4 | | | Axial through-hole resistors, values from the head unit | 10.16 mm | DNP | | Fit when the head unit is chosen |
 | U8 | 1 | Microchip | MCP4531T-103E/MS | 10 k digital pot, I2C, the alternative to R30-R33 | MSOP-8 | DNP | | Leave off the order |
-| U6 | 1 | Torex | XC6206P302MR | 3.0 V LDO, ML2032 charge limit (rev A as built) | SOT-23 | SMT | | |
+| U6 | 1 | Torex | XC6206P302MR-G | 3.0 V LDO, ML2032 charge limit (rev A as built) | SOT-23 | SMT | C9972 | |
 | C17, C18 | 2 | Samsung | CL21B105KBFNNNE | 1 uF 50 V X7R, U6 in and out | 0805 | SMT | C28323 | |
-| D6 | 1 | Nexperia | BAS70,215 | Schottky 70 V, ML2032 charge (replaces rev A's BAT54 line) | SOT-23 | SMT | | |
-| R8 | 1 | Yageo | RC0805FR-07150KL | 150 k, 12 V sense divider top (rev A as built) | 0805 | SMT | | Replaces the 100 k line of the rev A table |
-| BT1 | 1 | Keystone | 103 | Holder for the ML2032 | THT | THT | | ML2032 only, with JP2 |
+| D6 | 1 | Diodes Incorporated | BAS70-7-F | Schottky 70 V, ML2032 charge (replaces rev A's BAT54 line) | SOT-23 | SMT | C134374 | The single diode (pin 1 anode, pin 3 cathode), not the -04, -05 or -06 pairs |
+| D2 | 1 | MDD | SS36 | Schottky diode 3 A 60 V, reverse-polarity block | SMA (DO-214AC) | SMT | C16015 | Replaces the SS34 line of the rev A table: 60 V, as the electrical spec asks |
+| R8 | 1 | Yageo | RC0805FR-07150KL | 150 k, 12 V sense divider top (rev A as built) | 0805 | SMT | C17470 | unchecked. Replaces the 100 k line of the rev A table |
+| BT1 | 1 | Keystone | 103 | Holder for the ML2032 | THT | THT | C238065 | ML2032 only, with JP2 |
 | TP6 | | | | Test pad: the buck's output before the cutoff | bare pad | none | | No part |
 
 ## Before you submit

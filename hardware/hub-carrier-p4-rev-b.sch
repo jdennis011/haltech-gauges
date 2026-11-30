@@ -917,14 +917,14 @@
               <devices>
                 <device name="" package="MSOP8">
                   <connects>
-                    <connect gate="G$1" pin="VDD" pad="1" />
+                    <connect gate="G$1" pin="A0" pad="1" />
                     <connect gate="G$1" pin="SCL" pad="2" />
                     <connect gate="G$1" pin="SDA" pad="3" />
                     <connect gate="G$1" pin="VSS" pad="4" />
-                    <connect gate="G$1" pin="P0B" pad="5" />
+                    <connect gate="G$1" pin="P0A" pad="5" />
                     <connect gate="G$1" pin="P0W" pad="6" />
-                    <connect gate="G$1" pin="P0A" pad="7" />
-                    <connect gate="G$1" pin="A0" pad="8" />
+                    <connect gate="G$1" pin="P0B" pad="7" />
+                    <connect gate="G$1" pin="VDD" pad="8" />
                   </connects>
                   <technologies>
                     <technology name="" />
@@ -1186,9 +1186,9 @@
               <devices>
                 <device name="" package="SOT23">
                   <connects>
-                    <connect gate="G$1" pin="REF" pad="1" />
-                    <connect gate="G$1" pin="A" pad="2" />
-                    <connect gate="G$1" pin="K" pad="3" />
+                    <connect gate="G$1" pin="K" pad="1" />
+                    <connect gate="G$1" pin="REF" pad="2" />
+                    <connect gate="G$1" pin="A" pad="3" />
                   </connects>
                   <technologies>
                     <technology name="" />
@@ -1296,8 +1296,8 @@
         <part name="D1" library="haltech-gauges" deviceset="TVS-SMB" device="" value="SMBJ26CA">
           <attribute name="LCSC" value="C515606" />
         </part>
-        <part name="D2" library="haltech-gauges" deviceset="SCHOTTKY-SMA" device="" value="SS34">
-          <attribute name="LCSC" value="C8678" />
+        <part name="D2" library="haltech-gauges" deviceset="SCHOTTKY-SMA" device="" value="SS36">
+          <attribute name="LCSC" value="C16015" />
         </part>
         <part name="C1" library="haltech-gauges" deviceset="CPOL-8X10" device="" value="100u 50V">
           <attribute name="LCSC" value="C116241" />
@@ -1316,9 +1316,11 @@
         <part name="Q7" library="haltech-gauges" deviceset="PFET-SOT23" device="" value="AO3401A">
           <attribute name="LCSC" value="C15127" />
         </part>
-        <part name="Q8" library="haltech-gauges" deviceset="PNP-SOT23" device="" value="MMBT3906" />
-        <part name="U9" library="haltech-gauges" deviceset="TL431-SOT23" device="" value="TL431">
-          <attribute name="LCSC" value="C3113" />
+        <part name="Q8" library="haltech-gauges" deviceset="PNP-SOT23" device="" value="MMBT3906LT1G">
+          <attribute name="LCSC" value="C53444" />
+        </part>
+        <part name="U9" library="haltech-gauges" deviceset="TL431-SOT23" device="" value="TL431AIDBZR">
+          <attribute name="LCSC" value="C23892" />
         </part>
         <part name="R40" library="haltech-gauges" deviceset="R0805" device="" value="10k">
           <attribute name="LCSC" value="C17414" />
@@ -1326,7 +1328,9 @@
         <part name="R41" library="haltech-gauges" deviceset="R0805" device="" value="2k2">
           <attribute name="LCSC" value="C17520" />
         </part>
-        <part name="R42" library="haltech-gauges" deviceset="R0805" device="" value="15k" />
+        <part name="R42" library="haltech-gauges" deviceset="R0805" device="" value="15k">
+          <attribute name="LCSC" value="C17475" />
+        </part>
         <part name="R43" library="haltech-gauges" deviceset="R0805" device="" value="10k">
           <attribute name="LCSC" value="C17414" />
         </part>
@@ -1432,7 +1436,9 @@
         <part name="R2" library="haltech-gauges" deviceset="R0805" device="" value="10k">
           <attribute name="LCSC" value="C17414" />
         </part>
-        <part name="R8" library="haltech-gauges" deviceset="R0805" device="" value="150k" />
+        <part name="R8" library="haltech-gauges" deviceset="R0805" device="" value="150k">
+          <attribute name="LCSC" value="C17470" />
+        </part>
         <part name="R9" library="haltech-gauges" deviceset="R0805" device="" value="10k">
           <attribute name="LCSC" value="C17414" />
         </part>
@@ -1445,18 +1451,24 @@
         <part name="R20" library="haltech-gauges" deviceset="R0805" device="" value="10k">
           <attribute name="LCSC" value="C17414" />
         </part>
-        <part name="BT1" library="haltech-gauges" deviceset="BATTERY-2032" device="" value="ML2032 holder" />
+        <part name="BT1" library="haltech-gauges" deviceset="BATTERY-2032" device="" value="ML2032 holder">
+          <attribute name="LCSC" value="C238065" />
+        </part>
         <part name="C15" library="haltech-gauges" deviceset="C0805" device="" value="100n">
           <attribute name="LCSC" value="C49678" />
         </part>
-        <part name="U6" library="haltech-gauges" deviceset="XC6206" device="" value="XC6206P302MR" />
+        <part name="U6" library="haltech-gauges" deviceset="XC6206" device="" value="XC6206P302MR">
+          <attribute name="LCSC" value="C9972" />
+        </part>
         <part name="C17" library="haltech-gauges" deviceset="C0805" device="" value="1u 50V">
           <attribute name="LCSC" value="C28323" />
         </part>
         <part name="C18" library="haltech-gauges" deviceset="C0805" device="" value="1u 50V">
           <attribute name="LCSC" value="C28323" />
         </part>
-        <part name="D6" library="haltech-gauges" deviceset="BAS70" device="" value="BAS70" />
+        <part name="D6" library="haltech-gauges" deviceset="BAS70" device="" value="BAS70">
+          <attribute name="LCSC" value="C134374" />
+        </part>
         <part name="R21" library="haltech-gauges" deviceset="R0805" device="" value="1k">
           <attribute name="LCSC" value="C17513" />
         </part>
@@ -1526,15 +1538,16 @@
       <sheets>
         <sheet>
           <plain>
-            <text x="10.16" y="441.48" size="2.54" layer="97">Haltech gauges: hub carrier rev B, ESP32-P4 (Waveshare ESP32-P4-WIFI6)</text>
-            <text x="10.16" y="435.48" size="1.778" layer="97">J10 ECU, the only 2x2: 1 +12V switched, 2 GND, 3 CAN H, 4 CAN L. J11 gauge chain, 2x3: 1 +5V, 2 GND, 3 CAN H, 4 CAN L, 5 sense, 6 GND. J14 vehicle CAN, 2x3: 1 NC, 2 GND, 3 CAN H, 4 CAN L, 5 NC, 6 GND.</text>
-            <text x="10.16" y="432.48" size="1.778" layer="97">U1 Pololu D36V28F5, pins EN, VIN, GND, GND, VOUT left to right (checked against a module 2026-10-27). Its output is +5V_RAW; Q7 passes it to +5V only while U9 (TL431, trip 6.24 V) sees it under the limit, so a wrong module, socket or supply cannot reach the board or the chain.</text>
-            <text x="10.16" y="429.48" size="1.778" layer="97">U4 Waveshare ESP32-P4-WIFI6 (SKU 32020) on two 1x20 sockets. 5 V reaches VSYS through D3; never connect VBUS. Keep the carrier's copper away from the antenna end.</text>
-            <text x="10.16" y="426.48" size="1.778" layer="97">U2 ECU transceiver (receive only in firmware), U3 gauge bus, U7 vehicle CAN to the Nexus Rebel's CAN 2 in FG Falcon mode: GPIO26 TX, GPIO27 RX, GPIO52 silent (listen only when high). JP3 is the 120 R of the two-node vehicle bus: fitted.</text>
-            <text x="10.16" y="423.48" size="1.778" layer="97">Horn: J15 takes an opto-isolated relay module set to low-level trigger; Q2 pulls its IN low. GPIO49 drives Q2 through a charge pump (C21, D8, C22, R47): only a 1 kHz square wave holds the relay and a stuck level drops it in about 50 ms (firmware HG_HORN_PULSED). JP4 bypasses the pump for a plain level drive through R49.</text>
-            <text x="10.16" y="420.48" size="1.778" layer="97">Wired remote for the head unit: J13 1x6 (GND, REM, SW1-SW4). Q3-Q6 switch R30-R33 (through-hole, unfitted until the head unit is known) to REM from GPIO2-5. U8 MCP4531 (DNP) is the digital-pot alternative on the board's I2C, wiper to REM.</text>
-            <text x="10.16" y="417.48" size="1.778" layer="97">Clock U5 on GPIO7/8 with INT on GPIO31; BT1 ML2032 ONLY, charged through U6 (3.0 V), D6 and R21 when JP2 is fitted. GPS socket J12: GPIO28 in, 29 out, 30 PPS, 50 off (Q1); R24 keeps the GPS on while the P4 is in reset.</text>
-            <text x="10.16" y="414.48" size="1.778" layer="97">J11 pin 5 (chain sense) goes to GPIO51 with R44's pull-up: low while a chain plug is in. Not used by the firmware yet.</text>
+            <text x="10.16" y="444.48" size="2.54" layer="97">Haltech gauges: hub carrier rev B, ESP32-P4 (Waveshare ESP32-P4-WIFI6)</text>
+            <text x="10.16" y="438.48" size="1.778" layer="97">J10 ECU, the only 2x2: 1 +12V switched, 2 GND, 3 CAN H, 4 CAN L. J11 gauge chain, 2x3: 1 +5V, 2 GND, 3 CAN H, 4 CAN L, 5 sense, 6 GND. J14 vehicle CAN, 2x3: 1 NC, 2 GND, 3 CAN H, 4 CAN L, 5 NC, 6 GND.</text>
+            <text x="10.16" y="435.48" size="1.778" layer="97">U1 Pololu D36V28F5, pins EN, VIN, GND, GND, VOUT left to right (checked against a module 2026-10-27). Its output is +5V_RAW; Q7 passes it to +5V only while U9 (TL431, trip 6.24 V) sees it under the limit, so a wrong module, socket or supply cannot reach the board or the chain.</text>
+            <text x="10.16" y="432.48" size="1.778" layer="97">U4 Waveshare ESP32-P4-WIFI6 (SKU 32020) on two 1x20 sockets. 5 V reaches VSYS through D3; never connect VBUS. Keep the carrier's copper away from the antenna end.</text>
+            <text x="10.16" y="429.48" size="1.778" layer="97">U2 ECU transceiver (receive only in firmware), U3 gauge bus, U7 vehicle CAN to the Nexus Rebel's CAN 2 in FG Falcon mode: GPIO26 TX, GPIO27 RX, GPIO52 silent (listen only when high). JP3 is the 120 R of the two-node vehicle bus: fitted.</text>
+            <text x="10.16" y="426.48" size="1.778" layer="97">Horn: J15 takes an opto-isolated relay module set to low-level trigger; Q2 pulls its IN low. GPIO49 drives Q2 through a charge pump (C21, D8, C22, R47): only a 1 kHz square wave holds the relay and a stuck level drops it in about 50 ms (firmware HG_HORN_PULSED). JP4 bypasses the pump for a plain level drive through R49.</text>
+            <text x="10.16" y="423.48" size="1.778" layer="97">Wired remote for the head unit: J13 1x6 (GND, REM, SW1-SW4). Q3-Q6 switch R30-R33 (through-hole, unfitted until the head unit is known) to REM from GPIO2-5. U8 MCP4531 (DNP) is the digital-pot alternative on the board's I2C, wiper to REM.</text>
+            <text x="10.16" y="420.48" size="1.778" layer="97">Clock U5 on GPIO7/8 with INT on GPIO31; BT1 ML2032 ONLY, charged through U6 (3.0 V), D6 and R21 when JP2 is fitted. GPS socket J12: GPIO28 in, 29 out, 30 PPS, 50 off (Q1); R24 keeps the GPS on while the P4 is in reset.</text>
+            <text x="10.16" y="417.48" size="1.778" layer="97">J11 pin 5 (chain sense) goes to GPIO51 with R44's pull-up: low while a chain plug is in. Not used by the firmware yet.</text>
+            <text x="10.16" y="414.48" size="1.778" layer="97">U9 is TI's TL431AIDBZR (LCSC C23892): pin 1 cathode, 2 REF, 3 anode. LCSC C3113 is a CJ431 with REF and the cathode the other way round: it does not fit. U8 MCP4531 MSOP-8: A0 1, SCL 2, SDA 3, VSS 4, P0A 5, P0W 6, P0B 7, VDD 8; DNP.</text>
             <text x="10.16" y="411.48" size="1.778" layer="97">Footprints are generic or placeholders except U4 and J12: replace them with the LCSC parts' own before layout. LCSC numbers marked unchecked in docs/bom-jlcpcb.md are to be confirmed in EasyEDA.</text>
           </plain>
           <instances>
